@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>RGB ↔ HEX -muunnin</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 400px;
+            margin: 40px auto;
+            text-align: center;
+        }
+
+        input {
+            margin: 5px;
+            padding: 5px;
+            width: 80px;
+        }
+
+        button {
+            padding: 6px 10px;
+            margin-top: 5px;
+            cursor: pointer;
+        }
+
+        .result {
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        hr {
+            margin: 25px 0;
+        }
+    </style>
+</head>
+
+<body>
+
+<h2>RGB ↔ HEX -muunnin</h2>
+
+<!-- RGB → HEX -osio -->
+<div>
+    <h3>RGB → HEX</h3>
+
+    <!-- RGB-syötekentät -->
+    <input type="number" id="r" placeholder="R">
+    <input type="number" id="g" placeholder="G">
+    <input type="number" id="b" placeholder="B">
+    <br>
+
+    <!-- Muunnospainike -->
+    <button onclick="convertToHex()">Muunna</button>
+
+    <!-- Tulos näytetään tässä -->
+    <div id="hexResult" class="result"></div>
+</div>
+
+<hr>
+
+<!-- HEX → RGB -osio -->
+<div>
+    <h3>HEX → RGB</h3>
+
+    <!-- HEX-syötekenttä -->
+    <input type="text" id="hex" placeholder="#FFFFFF">
+    <br>
+
+    <!-- Muunnospainike -->
+    <button onclick="convertToRgb()">Muunna</button>
+
+    <!-- Tulos näytetään tässä -->
+    <div id="rgbResult" class="result"></div>
+</div>
+
+<script>
+/*
+---------------------------------------------------
+ Funktio: RGB → HEX
+ Lähettää POST-pyynnön backendille
+---------------------------------------------------
+*/
+async function convertToHex() {
+
+    // Luetaan syötearvot kentistä
+    const r = document.getElementById("r").value;
+    const g = document.getElementById("g").value;
+    const b = document.getElementById("b").value;
+
+    // Lähetetään POST-pyyntö palvelimelle
+    const response = await fetch("http://localhost:3000/rgb-to-hex", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ r, g, b })
+    });
+
+    // Muutetaan vastaus JSON-muotoon
+    const data = await response.json();
+
+    // Näytetään tulos sivulla
+    document.getElementById("hexResult").innerText = "HEX: " + data.hex;
+}
+
+/*
+---------------------------------------------------
+ Funktio: HEX → RGB
+ Lähettää POST-pyynnön backendille
+---------------------------------------------------
+*/
+async function convertToRgb() {
+
+    // Luetaan HEX-arvo kentästä
+    const hex = document.getElementById("hex").value;
+
+    // Lähetetään POST-pyyntö palvelimelle
+    const response = await fetch("http://localhost:3000/hex-to-rgb", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ hex })
+    });
+
+    // Muutetaan vastaus JSON-muotoon
+    const data = await response.json();
+
+    // Näytetään tulos sivulla
+    document.getElementById("rgbResult").innerText =
+        `R: ${data.r}, G: ${data.g}, B: ${data.b}`;
+}
+</script>
+
+</body>
+</html>
